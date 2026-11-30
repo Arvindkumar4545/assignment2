@@ -12,6 +12,9 @@ api.interceptors.request.use((config) => {
 });
 
 export function getErrorMessage(error) {
+  if (axios.isAxiosError(error) && !error.response) {
+    return "Cannot reach the API. Start the backend with `npm run dev:backend` and try again.";
+  }
   return error.response?.data?.message || error.message || "Something went wrong. Please try again.";
 }
 
