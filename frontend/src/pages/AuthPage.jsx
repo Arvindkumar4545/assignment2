@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { getErrorMessage } from "../services/api.js";
 
 export default function AuthPage() {
-  const { page } = useParams();
-  const registerMode = page === "register";
+  const location = useLocation();
+  const registerMode = location.pathname === "/register";
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
