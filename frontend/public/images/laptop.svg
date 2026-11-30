@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title">
+  <title id="title">Illustration of a laptop computer</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#e9eaff"/><stop offset="1" stop-color="#d9dcf4"/></linearGradient>
+    <linearGradient id="screen" x2="1" y2="1"><stop stop-color="#6687c4"/><stop offset=".55" stop-color="#8f9ed3"/><stop offset="1" stop-color="#c2b9e8"/></linearGradient>
+  </defs>
+  <rect width="640" height="480" rx="34" fill="url(#bg)"/>
+  <circle cx="320" cy="230" r="178" fill="#fff" opacity=".45"/>
+  <rect x="168" y="87" width="304" height="218" rx="18" fill="#293750"/>
+  <rect x="183" y="102" width="274" height="188" rx="9" fill="url(#screen)"/>
+  <circle cx="348" cy="178" r="48" fill="#f2edff" opacity=".53"/>
+  <path d="M183 248l80-59 61 39 48-31 85 60v33H183z" fill="#ded8f5" opacity=".72"/>
+  <path d="M134 315h372l42 48c5 7 0 16-9 16H101c-9 0-14-9-9-16z" fill="#66758c"/>
+  <path d="M247 322h146l-14 18H261z" fill="#aab5c5"/>
+  <path d="M226 355h188" stroke="#d7dce5" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+</svg>

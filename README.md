@@ -28,6 +28,7 @@ assignment2/
 │   ├── middleware/         # Authentication, admin checks, errors
 │   ├── models/             # User, Product, Cart, Order
 │   ├── routes/             # The four /api route groups
+│   ├── seed.js             # Adds the sample electronics catalog
 │   ├── test/routes.test.js # Required endpoint registration check
 │   ├── .env.example
 │   ├── package.json
@@ -37,6 +38,7 @@ assignment2/
 │   ├── src/context/        # Login state
 │   ├── src/pages/          # Customer and administrator screens
 │   ├── src/services/api.js # Shared Axios client
+│   ├── public/images/      # Local sample product illustrations
 │   └── package.json
 ├── postman/
 │   └── E-Commerce-Backend-API.postman_collection.json
@@ -74,6 +76,16 @@ npm run dev:backend
 ```
 
 The API listens at `http://localhost:5000`. Check `http://localhost:5000/api/health` for the database-backed health response.
+
+### Add sample products and images
+
+With MongoDB running and the backend environment configured, seed one sample product for each catalog category:
+
+```powershell
+npm run seed --prefix backend
+```
+
+This adds headphones, a TV, a mobile phone, a smartwatch, a tablet, a monitor, and a laptop with locally stored illustrations. The seed command is safe to run again: it keeps existing products and only adds missing samples. Product images are served by the frontend and do not depend on third-party image URLs.
 
 ### 3. Start the frontend
 
