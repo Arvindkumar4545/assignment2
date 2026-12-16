@@ -1,4 +1,7 @@
 import "dotenv/config";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
 import { connectDatabase } from "./config/db.js";
@@ -7,6 +10,10 @@ import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
 import { handleError, notFound } from "./middleware/errorMiddleware.js";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const frontendDistDir = path.resolve(__dirname, "../frontend/dist");
+const hasFrontendBuild = fs.existsSync(path.join(frontendDistDir, "index.html"));
 
 const requiredEnvironment = ["MONGODB_URI", "JWT_SECRET"];
 const missingEnvironment = requiredEnvironment.filter((name) => !process.env[name]);
@@ -20,9 +27,12 @@ if (process.env.JWT_SECRET.length < 32) {
 }
 
 const app = express();
-const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173")
-  .split(",")
-  .map((origin) => origin.trim());
+const allowedOrigins = [
+  ...(process.env.CLIENT_URL || "http://localhost:5173").split(","),
+  process.env.RENDER_EXTERNAL_URL || "",
+]
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 
 app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "100kb" }));
@@ -34,6 +44,15 @@ app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);
 app.use("/api/orders", orderRoutes);
+
+if (hasFrontendBuild) {
+  app.use(express.static(frontendDistDir));
+  app.use((request, response, next) => {
+    if (request.method !== "GET" || request.path.startsWith("/api")) return next();
+    return response.sendFile(path.join(frontendDistDir, "index.html"));
+  });
+}
+
 app.use(notFound);
 app.use(handleError);
 
