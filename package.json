@@ -8,6 +8,6 @@
     "dev:frontend": "npm run dev --prefix frontend",
     "build:frontend": "npm run build --prefix frontend",
     "build:render": "npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build:frontend",
-    "start:render": "npm run seed --prefix backend && npm run start:backend"
+    "start:render": "npm run start:backend"
   }
 }

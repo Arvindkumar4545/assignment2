@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: npm run build:render
-    startCommand: npm run start:render
+    startCommand: npm run start:backend
     healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
@@ -15,3 +15,5 @@ services:
         generateValue: true
       - key: JWT_EXPIRES_IN
         value: 1d
+      - key: SEED_DATABASE
+        value: "true"

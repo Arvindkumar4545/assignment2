@@ -4,7 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import cors from "cors";
 import express from "express";
+import mongoose from "mongoose";
 import { connectDatabase } from "./config/db.js";
+import { seedSampleProducts } from "./seed.js";
 import authRoutes from "./routes/authRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
@@ -38,7 +40,11 @@ app.use(cors({ origin: allowedOrigins }));
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/api/health", (request, response) => {
-  response.json({ status: "ok", database: "connected" });
+  const isConnected = mongoose.connection.readyState === 1;
+  response.status(isConnected ? 200 : 503).json({
+    status: isConnected ? "ok" : "error",
+    database: isConnected ? "connected" : "disconnected",
+  });
 });
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
@@ -59,6 +65,15 @@ app.use(handleError);
 const port = Number(process.env.PORT) || 5000;
 try {
   await connectDatabase();
+
+  if (process.env.SEED_DATABASE !== "false") {
+    try {
+      await seedSampleProducts();
+    } catch (seedError) {
+      console.warn("Optional startup seeding failed (continuing startup):", seedError.message);
+    }
+  }
+
   app.listen(port, () => console.log(`API server listening at http://localhost:${port}`));
 } catch (error) {
   console.error("Could not start the API server:", error.message);

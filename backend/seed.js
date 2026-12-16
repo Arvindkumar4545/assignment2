@@ -1,4 +1,6 @@
 import "dotenv/config";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { connectDatabase } from "./config/db.js";
 import Product from "./models/Product.js";
@@ -62,10 +64,13 @@ const sampleProducts = [
   },
 ];
 
-try {
-  await connectDatabase();
-  let addedCount = 0;
+export async function seedSampleProducts() {
+  if (process.env.SEED_DATABASE === "false") {
+    console.log("Database seeding skipped (SEED_DATABASE=false).");
+    return { skipped: true, addedCount: 0 };
+  }
 
+  let addedCount = 0;
   for (const product of sampleProducts) {
     const result = await Product.updateOne(
       { name: product.name, category: product.category },
@@ -76,9 +81,25 @@ try {
   }
 
   console.log(`Sample catalog ready. Added ${addedCount} new product(s); existing products were kept.`);
-} catch (error) {
-  console.error("Could not load sample products:", error.message);
-  process.exitCode = 1;
-} finally {
-  await mongoose.disconnect();
+  return { skipped: false, addedCount };
+}
+
+const isCliRun = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isCliRun) {
+  if (process.env.SEED_DATABASE === "false") {
+    console.log("Database seeding skipped (SEED_DATABASE=false).");
+  } else {
+    try {
+      await connectDatabase();
+      await seedSampleProducts();
+    } catch (error) {
+      console.error("Could not load sample products:", error.message);
+      process.exitCode = 1;
+    } finally {
+      if (mongoose.connection.readyState !== 0) {
+        await mongoose.disconnect();
+      }
+    }
+  }
 }
